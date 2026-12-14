@@ -38,7 +38,8 @@ public sealed class SemanticKernelCache : ISemanticKernelCache
 
         await ConfigureKernel(kernel, options, token).NoSync();
 
-        _logger.LogDebug("Semantic Kernel instance ({ModelId}) has been initialized", options.ModelId);
+        if (_logger.IsEnabled(LogLevel.Debug))
+            _logger.LogDebug("Semantic Kernel instance ({ModelId}) has been initialized", options.ModelId);
 
         return kernel;
     }
