@@ -30,8 +30,6 @@ public class SemanticKernelCacheTests : HostedUnitTest
     }
 
     [LocalOnly]
-    [Test]
-    [Skip("Manual")]
     public async ValueTask Get_should_retrieve_kernel()
     {
         var options = new SemanticKernelOptions
@@ -43,7 +41,7 @@ public class SemanticKernelCacheTests : HostedUnitTest
             {
                 // Create a kernel builder configured for local Ollama.
 #pragma warning disable SKEXP0070
-                IKernelBuilder builder = Kernel.CreateBuilder().AddOllamaChatCompletion(opts.ModelId ?? throw new System.InvalidOperationException("Missing model ID"), new Uri(opts.Endpoint ?? throw new System.InvalidOperationException("Missing endpoint")));
+                IKernelBuilder builder = Kernel.CreateBuilder().AddOllamaChatCompletion(opts.ModelId, new Uri(opts.Endpoint));
 #pragma warning restore
 
                 return ValueTask.FromResult(builder);
@@ -56,8 +54,6 @@ public class SemanticKernelCacheTests : HostedUnitTest
     }
 
     [LocalOnly]
-    [Test]
-    [Skip("Manual")]
     public async ValueTask Chat_should_function()
     {
         var options = new SemanticKernelOptions
@@ -69,7 +65,7 @@ public class SemanticKernelCacheTests : HostedUnitTest
             {
                 // Create a kernel builder configured for local Ollama.
 #pragma warning disable SKEXP0070
-                IKernelBuilder builder = Kernel.CreateBuilder().AddOllamaChatCompletion(opts.ModelId ?? throw new System.InvalidOperationException("Missing model ID"), new Uri(opts.Endpoint ?? throw new System.InvalidOperationException("Missing endpoint")));
+                IKernelBuilder builder = Kernel.CreateBuilder().AddOllamaChatCompletion(opts.ModelId, new Uri(opts.Endpoint));
 #pragma warning restore
 
                 return ValueTask.FromResult(builder);
@@ -98,8 +94,6 @@ public class SemanticKernelCacheTests : HostedUnitTest
     }
 
     [LocalOnly]
-    [Test]
-    [Skip("Manual")]
     public async ValueTask Init_with_null_options_on_Get_should_return_kernel()
     {
         var options = new SemanticKernelOptions
@@ -111,7 +105,7 @@ public class SemanticKernelCacheTests : HostedUnitTest
             {
                 // Create a kernel builder configured for local Ollama.
 #pragma warning disable SKEXP0070
-                IKernelBuilder builder = Kernel.CreateBuilder().AddOllamaChatCompletion(opts.ModelId ?? throw new System.InvalidOperationException("Missing model ID"), new Uri(opts.Endpoint ?? throw new System.InvalidOperationException("Missing endpoint")));
+                IKernelBuilder builder = Kernel.CreateBuilder().AddOllamaChatCompletion(opts.ModelId, new Uri(opts.Endpoint));
 #pragma warning restore
 
                 return ValueTask.FromResult(builder);
@@ -120,7 +114,7 @@ public class SemanticKernelCacheTests : HostedUnitTest
 
         Kernel kernel1 = await _util.Init("localOllamaChatTest", options, System.Threading.CancellationToken.None);
 
-        Kernel kernel2 = await _util.Get("localOllamaChatTest", null!, System.Threading.CancellationToken.None);
+        Kernel kernel2 = await _util.Get("localOllamaChatTest", null, System.Threading.CancellationToken.None);
 
         kernel1.Should().NotBeNull();
         kernel2.Should().NotBeNull();
