@@ -25,6 +25,32 @@ public class SemanticKernelCacheTests : HostedUnitTest
     }
 
     [Test]
+    public async Task Creation_runs_callbacks_once_in_order()
+    {
+        string order = "";
+        var options = new SemanticKernelOptions
+        {
+            KernelFactory = async (_, _) =>
+            {
+                await Task.Yield();
+                order += "factory";
+                return Kernel.CreateBuilder();
+            },
+            ConfigureBuilder = _ => order += "-builder",
+            ConfigureKernel = async (_, _) =>
+            {
+                await Task.Yield();
+                order += "-kernel";
+            }
+        };
+
+        Kernel first = await _util.Get("callback-order", options);
+        Kernel second = await _util.Get("callback-order", options);
+        second.Should().BeSameAs(first);
+        order.Should().Be("factory-builder-kernel");
+    }
+
+    [Test]
     public void Default()
     {
     }

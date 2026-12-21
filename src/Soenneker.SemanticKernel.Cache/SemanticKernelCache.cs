@@ -26,52 +26,29 @@ public sealed class SemanticKernelCache : ISemanticKernelCache
     {
         if (options is null)
         {
-            _logger.LogWarning("Creating a new Semantic Kernel instance with null options for id ({Id})...", id);
-            Kernel nullOptionsKernel = await CreateKernelInternal(null, token).NoSync();
-            await ConfigureKernel(nullOptionsKernel, null, token).NoSync();
-            return nullOptionsKernel;
+            if (_logger.IsEnabled(LogLevel.Warning))
+                _logger.LogWarning("Creating a new Semantic Kernel instance with null options for id ({Id})...", id);
+
+            return Kernel.CreateBuilder().Build();
         }
 
-        _logger.LogInformation("Creating a new Semantic Kernel instance for model ({ModelId})...", options.ModelId);
+        if (_logger.IsEnabled(LogLevel.Information))
+            _logger.LogInformation("Creating a new Semantic Kernel instance for model ({ModelId})...", options.ModelId);
 
-        Kernel kernel = await CreateKernelInternal(options, token).NoSync();
+        IKernelBuilder builder = options.KernelFactory is { } factory
+            ? await factory(options, token).NoSync()
+            : Kernel.CreateBuilder();
 
-        await ConfigureKernel(kernel, options, token).NoSync();
+        options.ConfigureBuilder?.Invoke(builder);
+        Kernel kernel = builder.Build();
+
+        if (options.ConfigureKernel is { } configure)
+            await configure(kernel, token).NoSync();
 
         if (_logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Semantic Kernel instance ({ModelId}) has been initialized", options.ModelId);
 
         return kernel;
-    }
-
-    /// <summary>
-    /// Creates a new Kernel instance using the supplied options.
-    /// Always calls the KernelFactory delegate (if provided) to obtain an IKernelBuilder,
-    /// applies any additional configuration via ConfigureBuilder, and then calls Build().
-    /// </summary>
-    private static async ValueTask<Kernel> CreateKernelInternal(SemanticKernelOptions? options, CancellationToken cancellationToken)
-    {
-        IKernelBuilder builder;
-
-        // Always call the KernelFactory if provided; otherwise, create a default builder.
-        if (options?.KernelFactory != null)
-            builder = await options.KernelFactory(options, cancellationToken).NoSync();
-        else
-            builder = Kernel.CreateBuilder();
-
-        // Optionally apply additional builder configuration.
-        options?.ConfigureBuilder?.Invoke(builder);
-
-        return builder.Build();
-    }
-
-    /// <summary>
-    /// Applies any additional asynchronous configuration on the kernel.
-    /// </summary>
-    private static async ValueTask ConfigureKernel(Kernel kernel, SemanticKernelOptions? options, CancellationToken cancellationToken)
-    {
-        if (options?.ConfigureKernel != null)
-            await options.ConfigureKernel(kernel, cancellationToken).NoSync();
     }
 
     public ValueTask<Kernel> Init(string id, SemanticKernelOptions options, CancellationToken cancellationToken = default)
@@ -91,7 +68,8 @@ public sealed class SemanticKernelCache : ISemanticKernelCache
 
     public ValueTask<bool> Remove(string id, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Removing Semantic Kernel instance ({id})...", id);
+        if (_logger.IsEnabled(LogLevel.Information))
+            _logger.LogInformation("Removing Semantic Kernel instance ({id})...", id);
         return _kernels.Remove(id, cancellationToken);
     }
 
@@ -108,7 +86,8 @@ public sealed class SemanticKernelCache : ISemanticKernelCache
 
     public void RemoveSync(string id, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Removing Semantic Kernel instance ({id}) synchronously...", id);
+        if (_logger.IsEnabled(LogLevel.Information))
+            _logger.LogInformation("Removing Semantic Kernel instance ({id}) synchronously...", id);
         _kernels.RemoveSync(id, cancellationToken);
     }
 
