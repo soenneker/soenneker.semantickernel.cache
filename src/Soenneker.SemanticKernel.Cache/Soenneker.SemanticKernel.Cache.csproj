@@ -54,6 +54,6 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.SemanticKernel" Version="1.83.0" />
         <PackageReference Include="Soenneker.SemanticKernel.Dtos.Options" Version="11.0.165" />
-        <PackageReference Include="Soenneker.Dictionaries.Singletons" Version="11.0.175" />
+        <PackageReference Include="Soenneker.Dictionaries.Singletons" Version="11.0.176" />
     </ItemGroup>
 </Project>
